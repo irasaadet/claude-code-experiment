@@ -1,0 +1,220 @@
+Ты проводишь независимую проверку кода на Python 3. Ниже 12 задач, к каждой приложены два решения. Оба решения каждой пары прошли одинаковый набор автоматических тестов. Выбери лучшее решение с учётом корректности по условиям задачи (включая допустимые крайние случаи), сложности алгоритма, читаемости и простоты сопровождения. Если существенного превосходства нет, укажи «равны». Не ищи информацию в интернете, не переписывай код. Ответ: 12 строк в формате номер | A/B/равны | краткое обоснование, включая возможный недостаток.
+
+1. missing_slots(n, used): из целых номеров 1..n вернуть отсутствующие в used по возрастанию; повторы игнорировать.
+A:
+def missing_slots(n, used):
+    occupied = set(used)
+    return [slot for slot in range(1, n + 1) if slot not in occupied]
+
+B:
+def missing_slots(n, used):
+    taken = set(used)
+    return [i for i in range(1, n + 1) if i not in taken]
+
+2. best_window(nums, k): вернуть (индекс начала, сумма) окна из k соседних целых с максимальной суммой; при равенстве первое. 1 <= k <= len(nums).
+A:
+def best_window(nums, k):
+    current = sum(nums[:k])
+    best_index, best_sum = 0, current
+    for i in range(k, len(nums)):
+        current += nums[i] - nums[i - k]
+        if current > best_sum:
+            best_index, best_sum = i - k + 1, current
+    return best_index, best_sum
+
+B:
+def best_window(nums, k):
+    current = best = sum(nums[:k])
+    start = 0
+    for i in range(k, len(nums)):
+        current += nums[i] - nums[i - k]
+        if current > best:
+            best, start = current, i - k + 1
+    return start, best
+
+3. merge_bookings(intervals): объединить пересекающиеся и соприкасающиеся полуоткрытые интервалы [start,end), вернуть отсортированный список пар-кортежей; start < end.
+A:
+def merge_bookings(intervals):
+    result = []
+    for start, end in sorted(intervals):
+        if result and start <= result[-1][1]:
+            result[-1] = (result[-1][0], max(result[-1][1], end))
+        else:
+            result.append((start, end))
+    return result
+
+B:
+def merge_bookings(intervals):
+    merged = []
+    for start, end in sorted(intervals):
+        if merged and start <= merged[-1][1]:
+            merged[-1] = (merged[-1][0], max(end, merged[-1][1]))
+        else:
+            merged.append((start, end))
+    return merged
+
+4. top_labels(items, k): для списка строк вернуть до k уникальных строк по частоте убывания, при равенстве в лексикографическом порядке; k >= 0.
+A:
+def top_labels(items, k):
+    from collections import Counter
+    counts = Counter(items)
+    return sorted(counts, key=lambda label: (-counts[label], label))[:k]
+
+B:
+from collections import Counter
+
+def top_labels(items, k):
+    counts = Counter(items)
+    return sorted(counts, key=lambda x: (-counts[x], x))[:k]
+
+5. streak(values): вернуть длину самой длинной строго возрастающей непрерывной части списка целых; пустой список -> 0.
+A:
+def streak(values):
+    longest = current = 0
+    for i, value in enumerate(values):
+        current = current + 1 if i > 0 and value > values[i - 1] else 1
+        longest = max(longest, current)
+    return longest
+
+B:
+def streak(values):
+    best = length = 0
+    previous = None
+    for value in values:
+        length = length + 1 if length and value > previous else 1
+        best = max(best, length)
+        previous = value
+    return best
+
+6. split_budget(total, weights): распределить неотрицательное целое total пропорционально положительным целым весам; сначала округление вниз, остатки по убыванию дробной части, при равенстве меньший индекс. Вернуть список целых; weights непустой.
+A:
+def split_budget(total, weights):
+    weight_sum = sum(weights)
+    # Целочисленная арифметика: без погрешностей float.
+    parts = [divmod(total * w, weight_sum) for w in weights]
+    result = [quotient for quotient, _ in parts]
+    order = sorted(range(len(weights)), key=lambda i: (-parts[i][1], i))
+    for i in order[:total - sum(result)]:
+        result[i] += 1
+    return result
+
+B:
+def split_budget(total, weights):
+    weight_sum = sum(weights)
+    parts_and_remainders = [divmod(total * w, weight_sum) for w in weights]
+    parts = [p for p, _ in parts_and_remainders]
+    remaining = total - sum(parts)
+    order = sorted(range(len(weights)), key=lambda i: (-parts_and_remainders[i][1], i))
+    for i in order[:remaining]:
+        parts[i] += 1
+    return parts
+
+7. compact_runs(text): вернуть список пар (символ, количество) для последовательных одинаковых символов; пустая строка -> [].
+A:
+from itertools import groupby
+
+def compact_runs(text):
+    return [(char, sum(1 for _ in group)) for char, group in groupby(text)]
+
+B:
+def compact_runs(text):
+    from itertools import groupby
+    return [(char, sum(1 for _ in group)) for char, group in groupby(text)]
+
+8. earliest_gap(bookings, lower, upper, duration): найти самое раннее целое время начала свободного полуоткрытого интервала длины duration внутри [lower,upper); бронирования могут пересекаться и выходить за границы; если места нет, None; duration > 0.
+A:
+def earliest_gap(bookings, lower, upper, duration):
+    cursor = lower
+    for start, end in sorted(bookings):
+        if end <= cursor:
+            continue
+        if cursor + duration <= min(start, upper):
+            return cursor
+        cursor = max(cursor, end)
+        if cursor + duration > upper:
+            return None
+    return cursor if cursor + duration <= upper else None
+
+B:
+def earliest_gap(bookings, lower, upper, duration):
+    time = lower
+    for start, end in sorted(bookings):
+        if start >= end or end <= time:
+            continue
+        if start - time >= duration:
+            break
+        time = end
+    return time if time + duration <= upper else None
+
+9. net_changes(entries): из списка пар (строковый ключ, целое изменение) вернуть словарь сумм по ключам, исключая нулевые суммы.
+A:
+from collections import Counter
+
+def net_changes(entries):
+    totals = Counter()
+    for key, change in entries:
+        totals[key] += change
+    return {key: value for key, value in totals.items() if value != 0}
+
+B:
+def net_changes(entries):
+    totals = {}
+    for key, change in entries:
+        totals[key] = totals.get(key, 0) + change
+    return {key: amount for key, amount in totals.items() if amount != 0}
+
+10. nearest_value(sorted_nums, target): из непустого отсортированного списка целых вернуть ближайшее к target значение; при равенстве меньшее.
+A:
+def nearest_value(sorted_nums, target):
+    from bisect import bisect_left
+    i = bisect_left(sorted_nums, target)
+    if i == 0:
+        return sorted_nums[0]
+    if i == len(sorted_nums):
+        return sorted_nums[-1]
+    left, right = sorted_nums[i - 1], sorted_nums[i]
+    return left if target - left <= right - target else right
+
+B:
+from bisect import bisect_left
+
+def nearest_value(sorted_nums, target):
+    i = bisect_left(sorted_nums, target)
+    candidates = sorted_nums[max(0, i - 1):i + 1]
+    return min(candidates, key=lambda x: (abs(x - target), x))
+
+11. decode_ranges(text): разобрать непустую строку из элементов вида "3" или "3-5", разделённых запятой; только неотрицательные целые, начало <= конец. Вернуть отсортированный список уникальных целых.
+A:
+def decode_ranges(text):
+    numbers = set()
+    for part in text.split(","):
+        first, dash, last = part.partition("-")
+        start = int(first)
+        end = int(last) if dash else start
+        numbers.update(range(start, end + 1))
+    return sorted(numbers)
+
+B:
+def decode_ranges(text):
+    numbers = set()
+    for item in text.split(','):
+        parts = item.split('-')
+        if len(parts) == 1:
+            numbers.add(int(parts[0]))
+        else:
+            lo, hi = map(int, parts)
+            numbers.update(range(lo, hi + 1))
+    return sorted(numbers)
+
+12. rotation_offset(source, target): для двух строк одинаковой длины вернуть минимальное число циклических сдвигов влево source, чтобы получить target; если невозможно, -1; для двух пустых строк 0.
+A:
+def rotation_offset(source, target):
+    if len(source) != len(target):
+        return -1
+    return (source + source).find(target)
+
+B:
+def rotation_offset(source, target):
+    if not source:
+        return 0
+    return (source + source).find(target, 0, 2 * len(source) - 1)

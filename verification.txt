@@ -1,0 +1,59 @@
+missing_slots: 100/100
+best_window: 101/101
+merge_bookings: 100/100
+top_labels: 100/100
+streak: 100/100
+split_budget: 101/101
+compact_runs: 100/100
+earliest_gap: 102/102
+net_changes: 100/100
+nearest_value: 100/100
+decode_ranges: 100/100
+rotation_offset: 102/102
+TOTAL: 1206/1206
+missing_slots: 100/100
+best_window: 101/101
+merge_bookings: 100/100
+top_labels: 100/100
+streak: 100/100
+split_budget: 101/101
+compact_runs: 100/100
+earliest_gap: 102/102
+net_changes: 100/100
+nearest_value: 100/100
+decode_ranges: 100/100
+rotation_offset: 102/102
+TOTAL: 1206/1206
+Identical pairs: [1, 4, 7]
+missing_slots: 100/100
+best_window: 101/101
+merge_bookings: 100/100
+top_labels: 100/100
+streak: 100/100
+split_budget: 101/101
+compact_runs: 100/100
+earliest_gap: 102/102
+net_changes: 100/100
+nearest_value: 100/100
+decode_ranges: 100/100
+rotation_offset: 102/102
+TOTAL: 1206/1206
+missing_slots: 100/100
+best_window: 101/101
+merge_bookings: 100/100
+top_labels: 100/100
+streak: 100/100
+split_budget: 101/101
+compact_runs: 100/100
+earliest_gap: 102/102
+net_changes: 100/100
+nearest_value: 100/100
+decode_ranges: 100/100
+rotation_offset: 102/102
+TOTAL: 1206/1206
+raw 8 / 12 correct: 1,2,4,6,7,10,11,12
+normalized 4 / 9 correct: 3,8,11,12
+raw comparable subset: 5 / 9
+quality: ties 11 Claude 1 GPT 0
+GPT: 3
+Claude: 0
